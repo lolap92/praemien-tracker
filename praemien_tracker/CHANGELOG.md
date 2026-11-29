@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.81.0
+
+Probleme des KI-Deal-Finders stehen jetzt ganz oben auf der Übersicht.
+
+- **Warnkarte über „Jetzt dran" (`finder/warnung.py`, `templates/overview.html`).** Bisher standen Fehler eines Laufs nur im Vorschläge-Tab, eingeklappt unter dem Lauf-Status. Als die API ab 2.78.0 jede Extraktion ablehnte („Schema is too complex"), fiel das tagelang nicht auf: Eine leere Vorschlagsliste sieht genauso aus wie ein ruhiger Tag ohne neue Angebote. Jetzt erscheint auf der Übersicht eine farbig umrandete Karte, die zum Vorschläge-Tab führt:
+  - **gelb**, wenn der letzte Lauf Fehler hatte (z. B. einzelne Extraktionen gescheitert, eine Quelle nicht erreichbar),
+  - **rot**, wenn der letzte Lauf ganz fehlgeschlagen ist oder der tägliche Lauf seit über 36 Stunden ausbleibt (nur bei eingeschaltetem täglichem Lauf).
+  Im Demo-Modus erscheint die Karte nie, dort läuft der Finder nicht.
+- **Fehler werden gruppiert.** Statt 60 fast gleicher Meldungen, die sich nur in der Deal-URL unterscheiden, steht dort „60× Extraktion: Schema is too complex.". Bei API-Fehlern wird nur die lesbare Meldung gezeigt, ohne Request-ID und Fehlertypen. Die Übersicht zeigt die drei häufigsten Fehlerarten, der Vorschläge-Tab bis zu zehn und darunter aufklappbar alle Meldungen im Wortlaut.
+
 ## 2.80.1
 
 Der KI-Deal-Finder kann neue Funde wieder auswerten.

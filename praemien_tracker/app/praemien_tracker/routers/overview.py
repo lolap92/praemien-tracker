@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from .. import derived
 from ..database import get_db
+from ..finder.warnung import finder_warnung
 from ..ingress import redirect
 from ..models import Deal, Aufgabe
 from ..templating import templates
@@ -215,5 +216,6 @@ def overview(request: Request, db: Session = Depends(get_db)):
             "anzahl_deal_pflegen": len(pflege_todos),
             "pflege_beispiele": pflege_beispiele,
             "pflege_weitere": pflege_weitere,
+            "finder_warnung": finder_warnung(db),
         },
     )

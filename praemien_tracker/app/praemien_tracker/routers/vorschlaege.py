@@ -11,6 +11,7 @@ from ..config import DEMO_MODUS, NOTIFY_GERAETE
 from ..database import get_db
 from ..finder import matching, notify
 from ..finder.lauf import lauf_im_hintergrund_starten, lauf_status
+from ..finder.warnung import fehlerarten
 from ..helpers import build_deal_from_import, parse_date, parse_decimal
 from ..ingress import redirect
 from ..models import DealVorschlag, FinderFund, FinderLauf, Inhaber
@@ -391,6 +392,9 @@ def vorschlaege_view(
             "anzahl_uebernommen": anzahl_uebernommen,
             "verwerfen_gruende_optionen": matching.VERWERFEN_GRUENDE_LABELS,
             "letzter_lauf": letzter_lauf,
+            # Gruppiert statt als Textwand: 60 gleiche Fehler mit je eigener
+            # URL verdeckten sonst, dass es nur eine einzige Ursache gab.
+            "lauf_fehlerarten": fehlerarten(letzter_lauf.fehler, max_arten=10)[0] if letzter_lauf else [],
             "filter_quelle": filter_quelle,
             "filter_typ": filter_typ,
             "filter_status": filter_status,

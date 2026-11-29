@@ -12,6 +12,26 @@
    stehen nicht mehr hier, sondern unter "Statistiken": eine Zahl sagt nicht,
    ob etwas zu tun ist - genau das war das Problem der alten Seite. #}
 
+{# Ganz oben und nicht unter "Jetzt dran": Ein still scheiternder Deal-Finder
+   sieht sonst genauso aus wie ein ruhiger Tag ohne neue Angebote. #}
+{% if finder_warnung %}
+<a class="card finder-warnung finder-warnung-{{ finder_warnung.farbe }}" href="vorschlaege">
+  <span class="finder-warnung-kopf">
+    <span class="finder-warnung-titel">⚠ {{ finder_warnung.titel }}</span>
+    <span class="akt-pfeil" aria-hidden="true">›</span>
+  </span>
+  {% if finder_warnung.zeitpunkt %}<span class="finder-warnung-zeit">{{ finder_warnung.zeitpunkt | zeitpunkt }}</span>{% endif %}
+  {% if finder_warnung.fehlerarten %}
+  <span class="finder-warnung-liste">
+    {% for f in finder_warnung.fehlerarten %}
+    <span class="finder-warnung-zeile"><span class="finder-warnung-n">{{ f.anzahl }}×</span> {{ f.text }}</span>
+    {% endfor %}
+    {% if finder_warnung.weitere_arten %}<span class="finder-warnung-zeile finder-warnung-mehr">+{{ finder_warnung.weitere_arten }} weitere Fehlerarten</span>{% endif %}
+  </span>
+  {% endif %}
+</a>
+{% endif %}
+
 {% if aktionen %}
 <div class="card jetzt{{ ' jetzt-warn' if ueberfaellig_gesamt else '' }}">
   <div class="jetzt-kopf">

@@ -74,7 +74,15 @@
       <p class="lauf-tabelle-legende">„Aussortiert" = kein Bankdeal, doppelt gelistet oder Fehler.</p>
 
       {% if letzter_lauf.fehler %}
-      <div class="vorschlag-begruendung abgelehnt">{{ letzter_lauf.fehler }}</div>
+      <div class="vorschlag-begruendung abgelehnt">
+        {% for f in lauf_fehlerarten %}
+        <div><strong>{{ f.anzahl }}×</strong> {{ f.text }}</div>
+        {% endfor %}
+        <details class="lauf-fehler-volltext">
+          <summary>Alle Meldungen im Wortlaut</summary>
+          {% for m in letzter_lauf.fehler.split("; ") %}<div>{{ m }}</div>{% endfor %}
+        </details>
+      </div>
       {% endif %}
     </div>
   </details>

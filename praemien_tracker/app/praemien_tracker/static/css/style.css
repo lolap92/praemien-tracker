@@ -3351,3 +3351,66 @@ textarea.ka-text {
 .vorschlag-liste li:hover {
   background: var(--accent-soft);
 }
+
+/* ---------- Deal-Finder-Warnung auf der Übersicht ---------- */
+/* Eigene, farbig umrandete Karte über "Jetzt dran" - als weitere Zeile in der
+   Aktionsliste ginge ein Fehler zwischen den Aufgaben unter. */
+.finder-warnung {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  color: inherit;
+  text-decoration: none;
+  border-width: 1px;
+  border-left-width: 4px;
+}
+.finder-warnung-danger {
+  border-color: var(--danger);
+  background: rgba(180, 70, 42, 0.08);
+}
+.finder-warnung-wait {
+  border-color: var(--st-wait);
+  background: rgba(185, 130, 47, 0.1);
+}
+.finder-warnung-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.finder-warnung-titel {
+  font-weight: 600;
+}
+.finder-warnung-danger .finder-warnung-titel {
+  color: var(--danger);
+}
+.finder-warnung-wait .finder-warnung-titel {
+  color: var(--st-wait);
+}
+.finder-warnung-zeit {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-faint);
+}
+.finder-warnung-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+.finder-warnung-n {
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+.finder-warnung-mehr {
+  color: var(--ink-faint);
+}
+.lauf-fehler-volltext {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.lauf-fehler-volltext summary {
+  cursor: pointer;
+}
