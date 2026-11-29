@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.82.0
+
+Neue Fehler des KI-Deal-Finders kommen jetzt auch als Push-Nachricht aufs Handy.
+
+- **Nachricht nach einem Lauf mit Fehlern (`finder/lauf.py: _fehler_melden`, `finder/warnung.py: push_nachricht`).** Die Warnkarte aus 2.81.0 sieht man nur, wenn man die App öffnet. Jetzt schickt der Lauf zusätzlich eine Nachricht über dasselbe Skript und an dieselben Geräte wie bei neuen Vorschlägen, z. B. „Prämien-Tracker: Deal-Finder mit Fehlern – 60× Extraktion: Schema is too complex.". Abschalten lässt sie sich zusammen mit den Vorschlags-Nachrichten über „Benachrichtigungen aktiv".
+- **Nur bei neuen Problemen.** Steht dieselbe Fehlerart schon im vorherigen Lauf, kommt keine zweite Nachricht – sonst käme bei einem hartnäckigen Fehler jeden Morgen dieselbe, und die liest bald niemand mehr. Die Karte auf der Übersicht bleibt stehen, bis der Fehler weg ist. Eine neue Fehlerart oder ein Lauf, der jetzt ganz scheitert, meldet sich wieder.
+- **Was keine Nachricht auslöst:** ein ausbleibender täglicher Lauf (ohne Lauf gibt es niemanden, der sie schicken könnte – dafür bleibt die rote Karte) und übersprungene Läufe ohne API-Schlüssel oder ohne Inhaber.
+
 ## 2.81.0
 
 Probleme des KI-Deal-Finders stehen jetzt ganz oben auf der Übersicht.

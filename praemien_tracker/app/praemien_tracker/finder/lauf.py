@@ -46,7 +46,7 @@ from .. import config
 from ..anthropic_client import anthropic_client as _anthropic_client_basis
 from ..database import SessionLocal
 from ..models import DealVorschlag, FinderFund, FinderLauf, Inhaber, VorschlagBedingung, VorschlagPraemie
-from . import extraktion, matching, notify
+from . import extraktion, matching, notify, warnung
 from .extraktion import AngebotExtraktion
 from .quellen import RohFund, fetch_dealdoktor, fetch_mydealz, fetch_spartanien
 
@@ -314,6 +314,21 @@ def _protokoll_speichern(db: Session, **werte) -> None:
     eintrag = FinderLauf(beendet_am=datetime.datetime.utcnow(), **werte)
     db.add(eintrag)
     db.commit()
+
+
+def _fehler_melden(db: Session) -> None:
+    """Push-Nachricht, wenn der gerade gespeicherte Lauf ein neues Problem
+    hat (siehe warnung.push_nachricht). Ohne sie fiel "Schema is too complex"
+    tagelang nicht auf - die Fehler standen nur im Vorschläge-Tab."""
+    try:
+        aktueller, vorheriger = (db.query(FinderLauf).order_by(FinderLauf.id.desc()).limit(2).all() + [None])[:2]
+        nachricht = warnung.push_nachricht(aktueller, vorheriger) if aktueller else None
+        if nachricht:
+            notify.benachrichtigen(
+                0, 0, aktiv=config.BENACHRICHTIGUNGEN_AKTIV, geraete=config.NOTIFY_GERAETE, nachricht=nachricht
+            )
+    except Exception:
+        logger.exception("Fehler-Benachrichtigung zum Deal-Finder fehlgeschlagen.")
 
 
 def taeglicher_lauf(
@@ -652,6 +667,8 @@ def taeglicher_lauf(
         aus_cache=zaehler["aus_cache"],
         fehler="; ".join(fehlermeldungen) or None,
     )
+
+    _fehler_melden(db)
 
     # Rein automatisch abgelehnte Funde lösen bewusst keine Benachrichtigung
     # aus - nur vorgeschlagen und zu_pruefen (Konzept Abschnitt 6, Schritt 7).

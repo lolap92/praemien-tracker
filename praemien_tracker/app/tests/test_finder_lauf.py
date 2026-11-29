@@ -1181,3 +1181,44 @@ def test_endgueltig_entschiedener_fund_kommt_nach_neuanalyse_nicht_zurueck(db, z
     assert client.aufrufe == 4  # neu analysiert ...
     zeilen = db.query(DealVorschlag).filter(DealVorschlag.inhaber_id == alice.id).all()
     assert [z.status for z in zeilen] == [entscheidung]  # ... aber keine neue Karte
+
+
+class _KaputterClient:
+    """Themen-Check klappt, die Extraktion wirft - wie ab 2.78.0 mit
+    "Schema is too complex"."""
+
+    def __init__(self):
+        self.messages = self
+
+    def parse(self, *, output_format, **kwargs):
+        if output_format is RelevanzErgebnis:
+            return SimpleNamespace(parsed_output=RelevanzErgebnis(ist_relevant=True), stop_reason="end_turn")
+        raise RuntimeError("Error code: 400 - {'error': {'message': 'Schema is too complex.'}}")
+
+
+def test_extraktionsfehler_loest_push_aus_aber_nur_beim_ersten_mal(db, zwei_inhaber, monkeypatch):
+    aufrufe = []
+    monkeypatch.setattr(notify, "benachrichtigen", lambda *a, **kw: aufrufe.append((a, kw)))
+    _patch_quellen(monkeypatch, [RohFund("mydealz", f"https://mydealz.de/d{i}", "t", "x") for i in range(3)])
+
+    lauf.taeglicher_lauf(db, client=_KaputterClient())
+
+    assert len(aufrufe) == 1
+    assert aufrufe[0][1]["nachricht"] == (
+        "Prämien-Tracker: Deal-Finder mit Fehlern – 3× Extraktion: Schema is too complex."
+    )
+
+    # Derselbe Fehler am nächsten Tag: keine zweite Nachricht, die Karte auf
+    # der Übersicht steht ja weiter da.
+    lauf.taeglicher_lauf(db, client=_KaputterClient())
+    assert len(aufrufe) == 1
+
+
+def test_fehlerfreier_lauf_loest_keinen_fehler_push_aus(db, zwei_inhaber, monkeypatch):
+    aufrufe = []
+    monkeypatch.setattr(notify, "benachrichtigen", lambda *a, **kw: aufrufe.append((a, kw)))
+    _patch_quellen(monkeypatch, [RohFund("mydealz", "https://mydealz.de/v", "t", "x")])
+
+    lauf.taeglicher_lauf(db, client=FakeClient(RelevanzErgebnis(ist_relevant=False), None))
+
+    assert aufrufe == []

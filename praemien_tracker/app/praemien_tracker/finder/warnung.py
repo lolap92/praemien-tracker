@@ -109,3 +109,29 @@ def finder_warnung(db: Session, jetzt: datetime.datetime | None = None) -> Finde
             farbe="danger",
         )
     return None
+
+
+def _arten_menge(fehler: str | None) -> set[str]:
+    return {_fehlerart(m) for m in (fehler or "").split("; ") if m.strip()}
+
+
+def push_nachricht(lauf: FinderLauf, vorheriger: FinderLauf | None) -> str | None:
+    """Text für die Push-Nachricht nach einem Lauf, oder None, wenn keine nötig
+    ist.
+
+    Gemeldet wird nur, was im vorherigen Lauf noch nicht genauso schiefging:
+    Bleibt ein Fehler bestehen (z. B. die API lehnt tagelang ab), käme sonst
+    jeden Morgen dieselbe Nachricht - und eine Nachricht, die täglich kommt,
+    liest bald niemand mehr. Die Karte auf der Übersicht bleibt ohnehin stehen,
+    bis der Fehler weg ist."""
+    if lauf.erfolgreich and not lauf.fehler:
+        return None
+    if vorheriger is not None and vorheriger.erfolgreich == lauf.erfolgreich:
+        if _arten_menge(vorheriger.fehler) >= _arten_menge(lauf.fehler):
+            return None
+    arten, weitere = fehlerarten(lauf.fehler, max_arten=2)
+    kopf = "Deal-Finder fehlgeschlagen" if not lauf.erfolgreich else "Deal-Finder mit Fehlern"
+    teile = [f"{f.anzahl}× {f.text}" for f in arten]
+    if weitere:
+        teile.append(f"+{weitere} weitere")
+    return f"Prämien-Tracker: {kopf}" + (" – " + " · ".join(teile) if teile else "")

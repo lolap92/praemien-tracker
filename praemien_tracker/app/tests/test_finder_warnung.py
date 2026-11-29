@@ -134,3 +134,43 @@ def test_vorschlaege_zeigen_fehler_gruppiert(db):
 
     assert "3×" in html
     assert "Alle Meldungen im Wortlaut" in html
+
+
+from praemien_tracker.finder.warnung import push_nachricht  # noqa: E402
+
+
+def _l(erfolgreich=True, fehler=None):
+    return FinderLauf(erfolgreich=erfolgreich, fehler=fehler)
+
+
+def test_push_bei_neuem_fehler_nach_fehlerfreiem_lauf():
+    assert push_nachricht(_l(fehler="spartanien nicht erreichbar: Timeout"), _l()) == (
+        "Prämien-Tracker: Deal-Finder mit Fehlern – 1× spartanien nicht erreichbar: Timeout"
+    )
+
+
+def test_kein_push_wenn_derselbe_fehler_schon_im_vorherigen_lauf_war():
+    """Die Anzahl darf schwanken (heute 3, gestern 60 betroffene Deals) - es
+    zählt die Fehlerart, nicht wie oft sie auftrat."""
+    gestern = _l(fehler="; ".join(f"Extraktion für https://a/{i}: {API_FEHLER % i}" for i in range(60)))
+    heute = _l(fehler="; ".join(f"Extraktion für https://b/{i}: {API_FEHLER % i}" for i in range(3)))
+
+    assert push_nachricht(heute, gestern) is None
+
+
+def test_push_wenn_eine_neue_fehlerart_hinzukommt():
+    gestern = _l(fehler="spartanien nicht erreichbar: Timeout")
+    heute = _l(fehler="spartanien nicht erreichbar: Timeout; Lauf abgebrochen: kaputt", erfolgreich=True)
+
+    assert push_nachricht(heute, gestern) is not None
+
+
+def test_push_wenn_lauf_jetzt_ganz_scheitert():
+    gestern = _l(fehler="Lauf abgebrochen: kaputt")
+    heute = _l(erfolgreich=False, fehler="Lauf abgebrochen: kaputt")
+
+    assert push_nachricht(heute, gestern).startswith("Prämien-Tracker: Deal-Finder fehlgeschlagen")
+
+
+def test_kein_push_bei_fehlerfreiem_lauf():
+    assert push_nachricht(_l(), _l(fehler="x")) is None

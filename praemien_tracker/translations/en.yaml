@@ -31,7 +31,7 @@ configuration:
       Geräte (sm_g990b, sm_g990u, fp5).
   benachrichtigungen_aktiv:
     name: Benachrichtigungen aktiv
-    description: Push-Benachrichtigung bei neuen Vorschlägen ein- oder ausschalten.
+    description: Push-Benachrichtigung bei neuen Vorschlägen und bei neuen Fehlern des Deal-Finders ein- oder ausschalten.
   taeglicher_lauf_aktiv:
     name: Täglicher Lauf aktiv
     description: >-
