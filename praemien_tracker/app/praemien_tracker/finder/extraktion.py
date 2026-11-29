@@ -16,9 +16,23 @@ from __future__ import annotations
 import logging
 from typing import Literal, Protocol
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 logger = logging.getLogger("praemien_tracker.finder")
+
+
+def _alle_felder_pflicht(schema: dict, _cls: type) -> None:
+    """Meldet der API jedes Feld als Pflichtfeld, auch die mit Default.
+
+    Die API übersetzt das Schema in eine Grammatik, und jedes optionale Feld
+    verdoppelt grob einen Teil davon. Mit 17 optionalen Feldern (davon 4 je
+    Bedingung in einer Liste) lehnte sie die Extraktion ab 2.78.0 mit
+    "Schema is too complex" ab - jeder neue Fund wurde aussortiert. Als
+    Pflichtfeld schreibt die KI den Default (null, false, []) eben selbst hin.
+    Die Defaults der Klassen bleiben trotzdem nötig: Sie gelten beim Einlesen
+    alter Cache-Einträge (model_validate), die das Feld noch nicht kennen -
+    json_schema_extra ändert nur das an die API geschickte Schema."""
+    schema["required"] = list(schema.get("properties", {}))
 
 
 class RelevanzErgebnis(BaseModel):
@@ -26,6 +40,8 @@ class RelevanzErgebnis(BaseModel):
 
 
 class BedingungExtraktion(BaseModel):
+    model_config = ConfigDict(json_schema_extra=_alle_felder_pflicht)
+
     beschreibung: str
     # erfuellt: keine Hürde erkennbar. zu_pruefen: unklar formuliert.
     # nicht_erfuellt: eindeutig eine Hürde (z.B. "Gehaltseingang zwingend
@@ -64,6 +80,8 @@ class PraemieExtraktion(BaseModel):
 
 
 class AngebotExtraktion(BaseModel):
+    model_config = ConfigDict(json_schema_extra=_alle_felder_pflicht)
+
     bank_name: str
     kontoart: str
     praemie_betrag: float

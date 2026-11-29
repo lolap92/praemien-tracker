@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.80.1
+
+Der KI-Deal-Finder kann neue Funde wieder auswerten.
+
+- **„Schema is too complex" behoben (`finder/extraktion.py`).** Seit 2.78.0 hat die Anthropic-API jede Struktur-Extraktion mit diesem Fehler abgelehnt. Betroffen war also nicht ein einzelner Deal, sondern jeder neue Fund: Er landete unter „Aussortiert", nur bereits gecachte Funde („Schon vorhanden") kamen noch durch. Die API übersetzt das Antwortschema in eine Grammatik, und jedes optionale Feld vergrößert sie grob um das Doppelte. Mit den beiden Neukunden-Feldern aus 2.78.0 waren es 17 optionale Felder, vier davon in jeder Bedingung einer Liste – das war zu viel.
+- **Alle Felder sind jetzt Pflichtfelder, aber nur im Schema für die API.** Die KI schreibt den Default (`null`, `false`, leere Liste) dann selbst hin. Beim Einlesen alter Cache-Einträge gelten die Defaults weiter, gecachte Funde bleiben also lesbar. Ein Test stellt sicher, dass kein neues optionales Feld das Problem zurückbringt.
+- **Nichts nachzuholen.** Fehlgeschlagene Funde werden nicht gecacht, der nächste Lauf (täglich um 6 Uhr oder „Jetzt suchen") wertet sie neu aus.
+
 ## 2.80.0
 
 Prämien landen nicht mehr automatisch als Forecast im Budget-Tracker.

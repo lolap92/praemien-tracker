@@ -141,3 +141,40 @@ def test_extraktions_prompt_fragt_die_zielgruppe_ab():
 
     assert "nur_geschaeftskunden" in EXTRAKTION_PROMPT
     assert "Geschäftskonto" in EXTRAKTION_PROMPT
+
+
+def test_api_schema_hat_keine_optionalen_felder():
+    """Jedes optionale Feld vergrößert die Grammatik, in die die API das Schema
+    übersetzt - ab 2.78.0 brach jede Extraktion mit "Schema is too complex"
+    ab. Ein neues Feld mit Default darf das nicht wieder einschleppen."""
+    from anthropic.lib._parse._transform import transform_schema
+
+    from praemien_tracker.finder.extraktion import AngebotExtraktion
+
+    def optionale(knoten) -> list[str]:
+        gefunden = []
+        if isinstance(knoten, dict):
+            if "properties" in knoten:
+                gefunden += sorted(set(knoten["properties"]) - set(knoten.get("required", [])))
+            for wert in knoten.values():
+                gefunden += optionale(wert)
+        elif isinstance(knoten, list):
+            for wert in knoten:
+                gefunden += optionale(wert)
+        return gefunden
+
+    assert optionale(transform_schema(AngebotExtraktion)) == []
+
+
+def test_alter_cache_eintrag_ohne_neue_felder_bleibt_lesbar():
+    """Pflicht ist ein Feld nur im Schema für die API - beim Einlesen alter
+    Cache-Einträge müssen die Defaults weiter greifen."""
+    from praemien_tracker.finder.extraktion import AngebotExtraktion
+
+    alt = AngebotExtraktion.model_validate(
+        {"bank_name": "Testbank", "kontoart": "Girokonto", "praemie_betrag": 50,
+         "bedingungen": [{"beschreibung": "Konto eröffnen", "einschaetzung": "erfuellt"}]}
+    )
+
+    assert alt.neukunde_bezug is None
+    assert alt.bedingungen[0].gilt_fuer is None
